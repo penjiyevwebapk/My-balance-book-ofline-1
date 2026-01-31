@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>My BalanceBook Offline</title>
+
+<style>
+/* 🔔 TOAST XABAR */
+.toast{
+  position:fixed;
+  top:-60px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#323232;
+  color:#fff;
+  padding:8px 8px;
+  border-radius:10px;
+  font-size:12px;
+  width:auto;
+  max-width:90%;
+  white-space:normal;
+  word-break:break-word;
+  text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+  opacity:0;
+  transition:.4s ease;
+  z-index:20000;
+}
+
+.toast.show{
+  top:25px;
+  opacity:1;
+}
+
+body{
+  padding-top: max(env(safe-area-inset-top), 24px);
+}
+
+hr{
+  border: none;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #ddd, transparent);
+  margin: 15px 0;
+  opacity: 0.3;
+}
+
+.menu-cell{
+  position:relative;
+}
+
+.dots{
+  cursor:pointer;
+  font-size:12px;
+  user-select:none;
+}
+
+.row-menu{
+  position:absolute;
+  right:0;
+  top:26px;
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+  display:none;
+  z-index:100;
+  min-width:120px;
+  overflow:hidden;
+}
+
+.row-menu div{
+  padding:10px;
+  cursor:pointer;
+}
+
+.row-menu div:hover{
+  background:#f1f1f1;
+}
+
+@keyframes shake {
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-6px)}
+  100%{transform:translateX(0)}
+}
+.shake{
+  animation:shake .35s;
+  border:2px solid #e53935 !important;
+}
+
+:root{
+  --bg:#f8f9fa;
+  --card:#fff;
+  --plus:#16ab1b;
+  --minus:#e53935;
+  --shadow:0 5px 15px rgba(0,0,0,.08);
+  --border:#e0e0e0;
+  --gray-btn:#6c757d;
+}
+*{box-sizing:border-box;font-family: "Roboto", Arial, sans-serif;}
+body{margin:0;background:var(--bg);padding:15px;color:#333;}
+
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+h1{
+  flex:1;
+  text-align:center;
+  opacity:1;
+  font-size:26px;
+  margin:10px;
+  color:#333;
+  font-weight:700;
+  text-shadow:1px 1px 2px rgba(0,0,0,0.1);
+  position:relative;
+  z-index:10;
+}
+
+button{
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  box-shadow:var(--shadow);
+  font-size:14px;
+  cursor:pointer;
+  font-weight:500;
+  transition:all 0.2s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+
+/* KICHIK SAQLASH / BEKOR TUGMALARI */
+.btn-mini{
+  border:none;
+  padding:6px 10px;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  min-width:40px;
+  transition:all 0.2s ease;
+}
+
+.btn-mini:hover{
+  transform:scale(1.05);
+}
+
+.btn-save{
+  background:#2196f3;
+  color:#fff;
+}
+
+.btn-cancel{
+  background:#e53935;
+  color:#fff;
+}
+
+.btn-mini:active{
+  transform:scale(0.96);
+}
+
+.plus{background:var(--plus);color:#fff}
+.minus{background:var(--minus);color:#fff}
+.green{background:#16ab1b;color:#fff}
+
+/* KÜLREŇK DÜWMELER */
+.gray-btn{
+  background:var(--gray-btn);
+  color:#fff;
+}
+
+/* JADVAL USLUBLARI */
+.-box{
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  overflow-x:auto;
+  border-collapse:separate;
+  width:100%;
+  border:1px solid var(--border);
+  border-spacing:0;
+}
+
+.-box th,
+.-box td{
+  border:none;
+  padding:6px 6px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+
+.-box th{
+  background:#5e83ff;
+  font-weight:bold;
+  color:#ffffff;
+  font-size:14px;
+  padding:4px 4px;
+  border-top:none;
+}
+
+.-box th:first-child{
+  border-top-left-radius:12px;
+}
+
+.-box th:last-child{
+  border-top-right-radius:12px;
+}
+
+.-box tr:last-child td{
+  border-bottom:none;
+}
+
+/* USTUN KENGLIKLARI */
+.-box th:nth-child(1),
+.-box td:nth-child(1){width:10%;font-size:14px;}
+.-box th:nth-child(2),
+.-box td:nth-child(2){width:20%;font-size:14px;}
+.-box th:nth-child(3),
+.-box td:nth-child(3){width:40%;font-size:14px;}
+.-box th:nth-child(4),
+.-box td:nth-child(4){width:25%;font-size:14px;}
+.-box th:nth-child(5),
+.-box td:nth-child(5){width:5%;font-size:14px;}
+
+/* MATN TARALAMALARI */
+.-box tbody td:nth-child(2){text-align:right;}
+.-box tbody td:nth-child(3){text-align:center;}
+
+/* STOK REŇKLERI - HEMISI SÜŢ REŇKLI */
+.-box tr{
+  background:#fff;
+}
+
+/* IÇINDEKI ÝAZGYLAR REŇKLI BOLSYN */
+.-box tbody td:nth-child(2).income{color:#16ab1b;font-weight:500;}
+.-box tbody td:nth-child(2).expense{color:#e53935;font-weight:500;}
+
+.controls{
+  display:flex;gap:12px;justify-content:center;
+  margin:20px 0;flex-wrap:wrap;
+}
+
+/* JAMİ BÖLÜMİ - TÄZE DIZAYN */
+.total-container{
+  text-align:center;
+  margin:16px 0 24px;
+}
+
+.total-left-space, .total-right-space {
+  flex:1;
+  height:1px;
+  background:transparent;
+}
+
+.total-box{
+  background:none;        /* ❌ fon yo‘q */
+  box-shadow:none;        /* ❌ soya yo‘q */
+  padding:0;
+  font-size:18px;
+  font-weight:600;
+  text-align:center;
+}
+
+.menu{
+  font-size:24px;cursor:pointer;color:#555;
+  transition:all 0.2s ease;
+  padding:8px;
+  border-radius:8px;
+}
+
+.menu:hover{
+  background:rgba(0,0,0,0.05);
+  color:#000;
+}
+
+.side{
+  position:fixed;
+  top:0;
+  right:-270px;
+  width:260px;
+  height:100vh;
+  background:#fff;
+  box-shadow:-5px 0 25px rgba(0,0,0,.15);
+  padding:20px;
+  transition:.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y:auto;
+  -webkit-overflow-scrolling: touch;
+  z-index:1000;
+}
+.side.active{right:0}
+
+input,select{
+  width:100%;padding:10px;margin:6px 0;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:14px;
+  transition:all 0.2s ease;
+  background:#fff;
+}
+
+input:focus,select:focus{
+  outline:none;
+  border-color:#2196f3;
+  box-shadow:0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+.small{font-size:12px;color:#666;}
+
+.lock{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+/* 🔐 DELETE / TASDIQLASH OYNASI */
+.confirm-lock{
+  position:fixed;
+  inset:0;
+  background:transparent;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10000;
+  backdrop-filter:none;
+}
+
+.lock-box{
+  background:#ffffff;
+  padding:25px;
+  border-radius:20px;
+  width:320px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  text-align:center;
+}
+
+/* ⚙ MENU ICHIDAGI TUGMALAR */
+.side button{
+  box-shadow:0 3px 10px rgba(218, 86, 86, 0.08) !important;
+  margin-top:8px;
+}
+
+.side button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 15px rgba(0,0,0,0.12) !important;
+}
+
+/* EDIT HOLATIDA INPUT STILLARI */
+.-box td input{
+  width:100%;
+  height:100%;
+  border:none !important;
+  outline:none !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  padding:0;
+  margin:0;
+  text-align:center;
+  font-size:14px;
+  font-family:inherit;
+}
+
+/* MENU OCHIQ PAYTDA ASOSIY EKRAN QIMIRLAMASIN */
+body.noscroll{
+  overflow:hidden;
+}
+
+/* STATISTIKA BÖLÜMI (ASOSY PENJIREDE) - TÄZE DIZAYN */
+.stats-container {
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  padding:12px;
+  margin-top:20px;
+  margin-bottom:20px;
+}
+
+.stats-header {
+  text-align:center;
+  margin-bottom:20px;
+  font-size:18px;
+  font-weight:600;
+  color:#555;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.stat-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:2px 15px;
+  font-size:14px;
+}
+
+.stat-label {
+  flex:1;
+  text-align:left;
+  padding-left:10px;
+}
+
+.stat-value {
+  flex:1;
+  text-align:left;
+  padding-left:30px;
+  font-size:14px;
+}
+
+/* GORIZONTAL GRAFIK */
+.horizontal-chart-container {
+  margin-top:15px;
+}
+
+.horizontal-chart {
+  height:30px;
+  width:100%;
+  border-radius:15px;
+  background:#f0f0f0;
+  overflow:hidden;
+  position:relative;
+  margin-bottom:10px;
+}
+
+.chart-bar {
+  height:100%;
+  position:absolute;
+  top:0;
+  left:0;
+  border-radius:15px;
+}
+
+.chart-labels {
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  margin-top:8px;
+}
+
+.chart-label {
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.chart-label-color {
+  width:10px;
+  height:10px;
+  border-radius:50%;
+}
+
+/* YON MENYUDA STATISTIKANY AÝYRMAK */
+.side #stat {
+  display:none !important;
+}
+
+/* MENYU DÜWMELERINI ORTALA */
+.side .button-container {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+}
+
+/* EDIT ZAMANY DİK ARAÇÄK ÇYZYGY */
+.edit-divider {
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:#ccc;
+  display:none;
+}
+
+.status-bar-bg{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height: max(env(safe-area-inset-top), 30px);
+
+  /* 👇 YUQORIDAN PASTGA YUMSHOQ GRADIENT */
+  background: linear-gradient(
+    to bottom,
+    #000000 0%,
+    #000000 40%,
+    rgba(21, 21, 21, 0.85) 70%,
+    rgba(0,0,0,0.0) 100%
+  );
+
+  z-index:9999;
+  pointer-events:none;
+}
+
+
+      
+
+#saveBtn{
+  padding:8px 12px;
+}
+
+</style>
+<script src="html2canvas.min.js"></script>
+</head>
+
+<body>
+
+<div class="status-bar-bg"></div>
+
+<!-- LOCK / PAROL BLOKI -->
+<div class="lock" id="lock">
+  <div class="lock-box">
+    <h3>🔒</h3>
+    <form onsubmit="unlock(); return false;">
+      <input type="password" id="pass" placeholder="Paroly ýazyň">
+      <button class="green" type="submit">Kirish</button>
+    </form>
+  </div>
+</div>
+<p></p>
+
+<header>
+ <button class="green" id="saveBtn" onclick="save()">💾</button>
+ <h1>Meniň hasap depderim</h1>
+ <div class="menu" onclick="menu()">☰</div>
+</header>
+
+<div class="-box" id="exportBox">
+  <table style="width:100%; border-collapse:separate; border-spacing:0">
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Pul<br>miqdori</th>
+        <th>Sababi</th>
+        <th>Sanasi va<br>vaqti</th>
+        <th>⋮</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+</div>
+
+<!-- JAMİ BÖLÜMİ - TÄZE DIZAYN -->
+<div class="total-container">
+  <div class="total-left-space"></div>
+  <div class="total-box" id="totalBox">Jami: <span id="sum">0</span></div>
+  <div class="total-right-space"></div>
+</div>
+
+<div class="controls">
+ <button class="plus" onclick="addRow(1)">HISOB+</button>
+ <button class="minus" onclick="addRow(-1)">HISOB-</button>
+</div>
+
+<!-- STATISTIKA BÖLÜMI (ASOSY PENJIREDE) - TÄZE DIZAYN -->
+<div class="stats-container" id="mainStats"></div>
+
+<div class="confirm-lock" id="confirmBox" style="display:none">
+  <div class="lock-box">
+    <h3 id="confirmText">Tasdiqlaysizmi?</h3>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:15px">
+      <button id="cancelBtn" onclick="closeConfirm()">Bekor</button>
+      <button id="yesBtn" class="green" onclick="confirmOk()">Ha</button>
+    </div>
+  </div>
+</div>
+
+<div class="side" id="side" onclick="event.stopPropagation()">
+ <h3 id="settingsTitle">⚙ Sozlamalar</h3>
+ <hr>
+ <label class="section-label" id="actionsLabel">Amallar</label>
+ <div style="display:flex;gap:6px;margin:6px 0">
+   <button style="flex:1" id="undoBtn" class="gray-btn" onclick="undo()">Yza</button>
+   <button style="flex:1" id="redoBtn" class="gray-btn" onclick="redo()">Öňe</button>
+ </div>
+ <div class="button-container" style="margin:6px 0">
+   <button id="exportBtn" class="gray-btn" onclick="confirmExport()">JPG eksporty</button>
+ </div>
+ <hr>
+ <label id="langLabel">🌐 Til</label>
+ <select id="langSelect" onchange="changeLang(this.value)">
+   <option value="tm">Türkmençe</option>
+   <option value="uz">O'zbekcha</option>
+   <option value="tr">Türkçe</option>
+   <option value="ru">Русский</option>
+   <option value="en">English</option>
+   <option value="ug">ئۇيغۇرچە</option>
+ </select>
+ <hr>
+ <label id="currencyLabel">Pul birligi</label>
+ <select id="currencySelect" onchange="changeCurrency(this.value)">
+   <option value="tmt">tmt</option>
+   <option value="so'm">so'm</option>
+   <option value="tl">tl</option>
+   <option value="doll">doll</option>
+   <option value="rub">rub</option>
+   <option value="يۈەن">يۈەن</option>
+ </select>
+ <hr>
+ <label id="newPassLabel">Yangi parol</label>
+ <input id="newpass1" type="password" placeholder="Täze parol">
+ <input id="newpass2" type="password" placeholder="Gaýtalaň">
+ <div class="button-container">
+   <button id="savePassBtn" class="gray-btn" onclick="confirmSetPass()">Sakla</button>
+ </div>
+ <hr>
+ <h3 id="contactTitle">Biz bilan ulashing!</h3>
+ <p class="small"><a href="mailto:penjiyevwebapk@gmail.com" style="color:#2196f3;text-decoration:none;">
+   penjiyevwebapk@gmail.com
+ </a></p>
+</div>
+
+<script>
+const LANGS = {
+  tm: {
+    title:"Meniň hasap depderim",
+    settings:"Sazlamalar",
+    actions:"Hereketler",
+    undo:"Yza",
+    redo:"Öňe",
+    export:"JPG eksporty",
+    language:"Dil",
+    currency:"Pul birligi",
+    newPass:"Täze parol",
+    repeatPass:"Gaýtalaň",
+    passwordPlaceholder:"Paroly ýazyň",
+    save:"Sakla",
+    addPlus:"HASAP +",
+    addMinus:"HASAP -",
+    edit:"✏ Üýtget",
+    delete:"🗑 Poz",
+    confirm:"Tassyklansynmy?",
+    confirmDelete:"Bu ýazgyny pozmak isleýärsiňizmi?",
+    confirmExport:"JPG görnüşinde saklansynmy?",
+    wrongPass:"❌ Nädogry parol",
+    welcome:"Hoş geldiňiz!",
+    saved:"💾 Saklandy",
+    canceled:"❌ Ýatyryldy",
+    deleted:"🗑 Pozuldy",
+    edited:"✏️ Üýtgedildi",
+    currencyChanged:"💱 Pul birligi üýtgedildi",
+    enterMoney:"❗ Mukdary giriziň",
+    passMismatch:"❌ Parollar gabat gelmeýär",
+    passSet:"🔐 Parol goýuldy",
+    passRemoved:"🔓 Parol aýryldy",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"Pul mukdary",
+    reason:"Sebäbi",
+    date:"Senesi we<br>wagty",
+    menu:"⋮",
+    
+    // Statistika
+    records:"Ýazgylar",
+    income:"Girdeji",
+    expense:"Çykdajy",
+    total:"Jemi",
+    
+    // Tugmalar
+    cancel:"Ýatyr",
+    yes:"Hawa",
+    enter:"Gir",
+    connect:"Biz bilen habarlaşyň!",
+    removePass:"Parol aýrylsynmy?",
+    stats:"Statistika",
+    
+    // Toast habarlary
+    languageChanged:"🌐 Dil üýtgedildi",
+    fileSaved:"📸 JPG faýl saklandy",
+    exportError:"❌ JPG eksportda ýalňyşlyk",
+    exportElementError:"❌ Eksport üçin elementler tapylmady",
+    saveBtn:"💾",
+    exportBtn:"JPG eksporty"
+  },
+  uz: {
+    title:"Mening hisob daftarim",
+    settings:"Sozlamalar",
+    actions:"Amallar",
+    undo:"Orqaga",
+    redo:"Oldinga",
+    export:"JPG eksporti",
+    language:"Til",
+    currency:"Pul birligi",
+    newPass:"Yangi parol",
+    repeatPass:"Takroran yozing",
+    passwordPlaceholder:"Parolni yozing",
+    save:"Saqlash",
+    addPlus:"HISOB+",
+    addMinus:"HISOB-",
+    edit:"✏ Tahrirlash",
+    delete:"🗑 O'chirish",
+    confirm:"Tasdiqlaysizmi?",
+    confirmDelete:"Bu yozuvni o'chirmoqchimisiz?",
+    confirmExport:"Ma'lumotlarni JPG qilib saqlaysizmi?",
+    wrongPass:"❌ Noto'g'ri parol",
+    welcome:"Xush kelibsiz!",
+    saved:"💾 Ma'lumot saqlandi",
+    canceled:"❌ Bekor qilindi",
+    deleted:"🗑 Yozuv o'chirildi",
+    edited:"✏️ Yozuv tahrirlandi",
+    currencyChanged:"💱 Pul birligi o'zgartirildi",
+    enterMoney:"❗ Pul miqdorini kiriting",
+    passMismatch:"❌ Parollar mos emas",
+    passSet:"🔐 Parol o'rnatildi",
+    passRemoved:"🔓 Parol olib tashlandi",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"Pul miqdori",
+    reason:"Sababi",
+    date:"Sanasi va<br>vaqti",
+    menu:"⋮",
+    
+    // Statistika
+    records:"Yozuvlar",
+    income:"Kirim",
+    expense:"Chiqim",
+    total:"Jami",
+    
+    // Tugmalar
+    cancel:"Bekor",
+    yes:"Ha",
+    enter:"Kirish",
+    connect:"Biz bilan ulashing!",
+    removePass:"Parol olib tashlansinmi?",
+    stats:"Statistika",
+    
+    // Toast habarlary
+    languageChanged:"🌐 Til o'zgartirildi",
+    fileSaved:"📸 JPG fayl saqlandi",
+    exportError:"❌ JPG eksportda xato bor",
+    exportElementError:"❌ Export uchun elementlar topilmadi",
+    saveBtn:"💾",
+    exportBtn:"JPG eksporti"
+  },
+  tr: {
+    title:"Benim hesap defterim",
+    settings:"Ayarlar",
+    actions:"İşlemler",
+    undo:"Geri",
+    redo:"İleri",
+    export:"JPG dışa aktar",
+    language:"Dil",
+    currency:"Para birimi",
+    newPass:"Yeni şifre",
+    repeatPass:"Tekrar yaz",
+    passwordPlaceholder:"Şifreyi yazın",
+    save:"Kaydet",
+    addPlus:"ARTI +",
+    addMinus:"EKSİ -",
+    edit:"✏ Düzenle",
+    delete:"🗑 Sil",
+    confirm:"Emin misiniz?",
+    confirmDelete:"Bu kaydı silmek istiyor musunuz?",
+    confirmExport:"JPG olarak kaydedilsin mi?",
+    wrongPass:"❌ Hatalı şifre",
+    welcome:"Hoş geldiniz!",
+    saved:"💾 Kaydedildi",
+    canceled:"❌ İptal edildi",
+    deleted:"🗑 Silindi",
+    edited:"✏️ Güncellendi",
+    currencyChanged:"💱 Para birimi değişti",
+    enterMoney:"❗ Tutar girin",
+    passMismatch:"❌ Şifreler uyuşmuyor",
+    passSet:"🔐 Şifre ayarlandı",
+    passRemoved:"🔓 Şifre kaldırıldı",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"Para miktarı",
+    reason:"Nedeni",
+    date:"Tarih ve<br>saat",
+    menu:"⋮",
+    
+    // Statistika
+    records:"Kayıtlar",
+    income:"Gelir",
+    expense:"Gider",
+    total:"Toplam",
+    
+    // Tugmalar
+    cancel:"İptal",
+    yes:"Evet",
+    enter:"Giriş",
+    connect:"Bizimle iletişim!",
+    removePass:"Şifre kaldırılsın mı?",
+    stats:"İstatistik",
+    
+    // Toast habarlary
+    languageChanged:"🌐 Dil değiştirildi",
+    fileSaved:"📸 JPG dosyası kaydedildi",
+    exportError:"❌ JPG dışa aktarımda hata",
+    exportElementError:"❌ Dışa aktarım için öğeler bulunamadı",
+    saveBtn:"💾",
+    exportBtn:"JPG dışa aktar"
+  },
+  ru: {
+    title:"Моя книга баланса",
+    settings:"Настройки",
+    actions:"Действия",
+    undo:"Назад",
+    redo:"Вперёд",
+    export:"Экспорт JPG",
+    language:"Язык",
+    currency:"Валюта",
+    newPass:"Новый пароль",
+    repeatPass:"Повторите",
+    passwordPlaceholder:"Введите пароль",
+    save:"Сохранить",
+    addPlus:"ПЛЮС",
+    addMinus:"МИНУС",
+    edit:"Изменить",
+    delete:"Удалить",
+    confirm:"Вы уверены?",
+    confirmDelete:"Удалить запись?",
+    confirmExport:"Сохранить в JPG?",
+    wrongPass:"Неверный пароль",
+    welcome:"Добро пожаловать!",
+    saved:"Сохранено",
+    canceled:"Отменено",
+    deleted:"Удалено",
+    edited:"Изменено",
+    currencyChanged:"Валюта изменена",
+    enterMoney:"Введите сумму",
+    passMismatch:"Пароли не совпадают",
+    passSet:"Пароль установлен",
+    passRemoved:"Пароль удалён",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"Сумма",
+    reason:"Причина",
+    date:"Дата и<br>время",
+    menu:"⋮",
+    
+    // Statistika
+    records:"Записи",
+    income:"Доход",
+    expense:"Расход",
+    total:"Итого",
+    
+    // Tugmalar
+    cancel:"Отмена",
+    yes:"Да",
+    enter:"Вход",
+    connect:"Свяжитесь с нами!",
+    removePass:"Удалить пароль?",
+    stats:"Статистика",
+    
+    // Toast habarlary
+    languageChanged:"🌐 Язык изменен",
+    fileSaved:"📸 JPG файл сохранен",
+    exportError:"❌ Ошибка при экспорте JPG",
+    exportElementError:"❌ Элементы для экспорта не найдены",
+    saveBtn:"💾",
+    exportBtn:"Экспорт JPG"
+  },
+  en: {
+    title:"My balance book",
+    settings:"Settings",
+    actions:"Actions",
+    undo:"Undo",
+    redo:"Redo",
+    export:"Export JPG",
+    language:"Language",
+    currency:"Currency",
+    newPass:"New password",
+    repeatPass:"Repeat password",
+    passwordPlaceholder:"Enter password",
+    save:"Save",
+    addPlus:"ADD +",
+    addMinus:"SUB -",
+    edit:"Edit",
+    delete:"Delete",
+    confirm:"Are you sure?",
+    confirmDelete:"Delete this record?",
+    confirmExport:"Save as JPG?",
+    wrongPass:"Wrong password",
+    welcome:"Welcome!",
+    saved:"Saved",
+    canceled:"Canceled",
+    deleted:"Deleted",
+    edited:"Updated",
+    currencyChanged:"Currency changed",
+    enterMoney:"Enter amount",
+    passMismatch:"Passwords do not match",
+    passSet:"Password set",
+    passRemoved:"Password removed",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"Amount",
+    reason:"Reason",
+    date:"Date &<br>Time",
+    menu:"⋮",
+    
+    // Statistika
+    records:"Records",
+    income:"Income",
+    expense:"Expense",
+    total:"Total",
+    
+    // Tugmalar
+    cancel:"Cancel",
+    yes:"Yes",
+    enter:"Enter",
+    connect:"Contact us!",
+    removePass:"Remove password?",
+    stats:"Statistics",
+    
+    // Toast habarlary
+    languageChanged:"🌐 Language changed",
+    fileSaved:"📸 JPG file saved",
+    exportError:"❌ JPG export error",
+    exportElementError:"❌ Export elements not found",
+    saveBtn:"💾",
+    exportBtn:"Export JPG"
+  },
+  ug: {
+    title:"مېنىڭ بالانس دەپتەرىم",
+    settings:"تەڭشەش",
+    actions:"ھەرىكەتلەر",
+    undo:"ئارقا",
+    redo:"ئالدىغا",
+    export:"JPG چىقىرىش",
+    language:"تىل",
+    currency:"پۇل بىرلىكى",
+    newPass:"يېڭى پارول",
+    repeatPass:"قايتا يېزىڭ",
+    passwordPlaceholder:"پارولنى يېزىڭ",
+    save:"ساقلاش",
+    addPlus:"ھېساب +",
+    addMinus:"ھېساب -",
+    edit:"✏ تەھرىرلەش",
+    delete:"🗑 ئۆچۈرۈش",
+    confirm:"جەزىملەمسىز؟",
+    confirmDelete:"بۇ خاتىرىنى ئۆچۈرمەكچىمۇ؟",
+    confirmExport:"JPG ھۆججەت قىلىپ ساقلامسىز؟",
+    wrongPass:"❌ خاتا پارول",
+    welcome:"خۇش كەپسىز!",
+    saved:"💾 ساقلاندى",
+    canceled:"❌ بىكار قىلىندى",
+    deleted:"🗑 ئۆچۈرۈلدى",
+    edited:"✏️ تەھرىرلەندى",
+    currencyChanged:"💱 پۇل بىرلىكى ئۆزگەردى",
+    enterMoney:"❗ سوممىنى كىرگۈزۈڭ",
+    passMismatch:"❌ پاروللار ماس كەلمىدى",
+    passSet:"🔐 پارول بېكىتىلدى",
+    passRemoved:"🔓 پارول چىقىرىۋېتىلدى",
+    
+    // Jadwal sütünleri
+    number:"№",
+    amount:"پۇل مىقدارى",
+    reason:"سەۋەبى",
+    date:"ۋاقتى<br>ۋە ۋاقتى",
+    menu:"⋮",
+    
+    // Statistika
+    records:"خاتىرىلەر",
+    income:"كىرىم",
+    expense:"چىقىم",
+    total:"جەمئىي",
+    
+    // Tugmalar
+    cancel:"بىكار",
+    yes:"ھەئە",
+    enter:"كىرىش",
+    connect:"بىز بىلەن ئالاقىلىشىڭ!",
+    removePass:"پارولنى چىقىراياممۇ؟",
+    stats:"ستاتىستىكا",
+    
+    // Toast habarlary
+    languageChanged:"🌐 تىل ئۆزگەردى",
+    fileSaved:"📸 JPG ھۆججەت ساقلاندى",
+    exportError:"❌ JPG چىقىرىشتا خاتالىق",
+    exportElementError:"❌ چىقىرىش ئۈچۈن ئېلېمېنتلار تاپىلمىدى",
+    saveBtn:"💾",
+    exportBtn:"JPG چىقىرىش"
+  }
+};
+
+let lang = localStorage.lang || "tm";
+let cur = localStorage.cur || "tmt";
+let data = JSON.parse(localStorage.hisob || "[]");
+let hist = [], fut = [];
+let editing = false;
+let pass = localStorage.pass || "";
+let confirmAction = null;
+let currentEditRow = null;
+
+function t(key) {
+  return LANGS[lang][key] || key;
+}
+
+function applyLang() {
+  // Sarlavha
+  document.querySelector("h1").innerText = t("title");
+  
+  // Asosiy tugmalar
+  document.querySelector(".controls .plus").innerText = t("addPlus");
+  document.querySelector(".controls .minus").innerText = t("addMinus");
+  document.getElementById("saveBtn").innerHTML = t("saveBtn");
+  
+  // Yon menyu
+  document.getElementById("settingsTitle").innerText = "⚙ " + t("settings");
+  document.getElementById("actionsLabel").innerText = t("actions");
+  document.getElementById("undoBtn").innerText = t("undo");
+  document.getElementById("redoBtn").innerText = t("redo");
+  document.getElementById("exportBtn").innerText = t("exportBtn");
+  document.getElementById("langLabel").innerText = "🌐 " + t("language");
+  document.getElementById("currencyLabel").innerText = t("currency");
+  document.getElementById("newPassLabel").innerText = t("newPass");
+  document.getElementById("savePassBtn").innerText = t("save");
+  document.getElementById("contactTitle").innerText = t("connect");
+  
+  // Tasdiqlash oynasy
+  document.getElementById("cancelBtn").innerText = t("cancel");
+  document.getElementById("yesBtn").innerText = t("yes");
+  
+  // Parol oynasy
+  document.getElementById("pass").placeholder = t("passwordPlaceholder");
+  document.querySelector("button[type='submit']").innerText = t("enter");
+  
+  // Jadwal sarlavhalary
+  const th = document.querySelectorAll("thead th");
+  if(th.length >= 5){
+    th[0].innerHTML = t("number");
+    th[1].innerHTML = t("amount");
+    th[2].innerHTML = t("reason");
+    th[3].innerHTML = t("date");
+    th[4].innerHTML = t("menu");
+  }
+  
+  // Jami yozuvi
+  const totalBox = document.getElementById("totalBox");
+  if(totalBox) {
+    totalBox.firstChild.textContent = t("total") + ": ";
+  }
+  
+  // Parol placeholderlar
+  document.getElementById("newpass1").placeholder = t("newPass");      // Täze parol
+  document.getElementById("newpass2").placeholder = t("repeatPass");   // Gaýtalaň
+  
+  // Til we valýuta selectleri
+  document.getElementById("langSelect").value = lang;
+  document.getElementById("currencySelect").value = cur;
+  
+  // Asosy statistika bölümini çek
+  drawStats();
+}
+
+function changeLang(l) {
+  lang = l;
+  localStorage.lang = l;
+  applyLang();
+  draw();
+  showToast(t("languageChanged"), 1500);
+}
+
+function changeCurrency(val) {
+  cur = val;
+  localStorage.cur = cur;
+  document.getElementById("currencySelect").value = cur;
+  draw();
+  drawStats();
+  showToast(t("currencyChanged"), 2000);
+}
+
+function showLock() {
+  const lock = document.getElementById("lock");
+  const input = document.getElementById("pass");
+  
+  if(!pass || pass.trim() === "") {
+    lock.style.display = "none";
+    return;
+  }
+  
+  lock.style.display = "flex";
+  setTimeout(() => {
+    if(input) input.focus();
+  }, 300);
+}
+
+function unlock() {
+  const input = document.getElementById("pass");
+  const box = document.querySelector(".lock-box");
+  
+  if(!pass || pass.trim() === "") {
+    document.getElementById("lock").style.display = "none";
+    return false;
+  }
+  
+  if(input.value.trim() === pass.trim()) {
+    document.getElementById("lock").style.display = "none";
+    showToast(t("welcome"), 1500);
+  } else {
+    box.classList.add("shake");
+    showToast(t("wrongPass"), 2000);
+    input.value = "";
+    input.focus();
+    setTimeout(() => box.classList.remove("shake"), 400);
+  }
+  return false;
+}
+
+function confirmSetPass() {
+  const p1 = document.getElementById("newpass1").value.trim(); // Täze parol
+  const p2 = document.getElementById("newpass2").value.trim(); // Gaýtalaň
+  
+  if(p1 !== p2) {
+    showToast(t("passMismatch"), 2500);
+    return;
+  }
+  
+  const confirmText = p1 ? t("confirm") : t("removePass");
+  
+  showConfirm(
+    confirmText,
+    () => {
+      if(p1) {
+        localStorage.pass = p1;
+        pass = p1;
+        showToast(t("passSet"), 2000);
+      } else {
+        localStorage.removeItem("pass");
+        pass = "";
+        document.getElementById("lock").style.display = "none";
+        showToast(t("passRemoved"), 2000);
+      }
+      document.getElementById("newpass1").value = "";
+      document.getElementById("newpass2").value = "";
+      side.classList.remove("active");
+      document.body.classList.remove("noscroll");
+    }
+  );
+}
+
+function menu() {
+  if(document.getElementById("lock").style.display === "flex") return;
+  
+  side.classList.toggle("active");
+  if(side.classList.contains("active")) {
+    document.body.classList.add("noscroll");
+  } else {
+    document.body.classList.remove("noscroll");
+  }
+}
+
+function format(html = true) {
+  let d = new Date();
+  
+  // Dil üýtgeşmeleri üçin format
+  const localeMap = {
+    tm: "tk-TM",
+    uz: "uz-UZ",
+    tr: "tr-TR",
+    ru: "ru-RU",
+    en: "en-US",
+    ug: "ug-CN"
+  };
+  
+  const locale = localeMap[lang] || "uz-UZ";
+  
+  if(html) {
+    return d.toLocaleDateString(locale) + "<br>" + d.toLocaleTimeString(locale, {hour: '2-digit', minute:'2-digit'});
+  } else {
+    return d.toLocaleDateString(locale) + " " + d.toLocaleTimeString(locale, {hour: '2-digit', minute:'2-digit'});
+  }
+}
+
+function toggleRowMenu(e, i) {
+  e.stopPropagation();
+  document.querySelectorAll(".row-menu").forEach(m => m.style.display = "none");
+  const menu = document.getElementById("menu_" + i);
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".row-menu").forEach(m => m.style.display = "none");
+});
+
+function formatInputMoney(val) {
+  // "," belgisini "." bilen çalşyr
+  val = val.replace(/,/g, ".");
+  
+  // Diňe sanlar we nuqta
+  val = val.replace(/[^0-9.]/g, "");
+  
+  // Diňe bir nuqta bolsun
+  const parts = val.split(".");
+  if(parts.length > 2) {
+    val = parts[0] + "." + parts.slice(1).join("");
+  }
+  
+  return val;
+}
+
+function formatMoney(x) {
+  if(isNaN(x) || x === null) x = 0;
+  let [a, b] = Number(x).toFixed(2).split(".");
+  a = a.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  if(b === "00") return a;
+  return a + "." + b;
+}
+
+function draw() {
+  editing = false;
+  currentEditRow = null;
+  const tb = document.getElementById("tb");
+  const sum = document.getElementById("sum");
+  
+  if(!tb) return;
+  
+  tb.innerHTML = "";
+  let s = 0;
+  
+  data.forEach((r, i) => {
+    s += r.a;
+    
+    // Reňk klassyny kesgitle
+    const amountClass = r.a >= 0 ? "income" : "expense";
+    
+    tb.innerHTML += `
+      <tr>
+        <td>${i + 1}</td>
+        <td class="${amountClass}">${r.a < 0 ? "-" : ""}${formatMoney(Math.abs(r.a))} ${cur}</td>
+        <td>${r.r}</td>
+        <td>${r.d}</td>
+        <td class="menu-cell">
+          <span class="dots" onclick="toggleRowMenu(event, ${i})">⋮</span>
+          <div class="row-menu" id="menu_${i}">
+            <div onclick="editRow(${i})">${t("edit")}</div>
+            <div onclick="del(${i})">${t("delete")}</div>
+          </div>
+        </td>
+      </tr>`;
+  });
+  
+  if(sum) {
+    sum.style.color = s < 0 ? "#e53935" : "#16ab1b";
+    sum.innerText = formatMoney(s) + " " + cur;
+  }
+  
+  // Statistika bölümini çek
+  drawStats();
+}
+
+function drawStats() {
+  const mainStats = document.getElementById("mainStats");
+  if(!mainStats) return;
+  
+  // Statistika - DOGRY HASAPLAMA
+  const income = data
+    .filter(x => x.a > 0)
+    .reduce((a, b) => a + b.a, 0);
+  
+  const expense = Math.abs(
+    data.filter(x => x.a < 0)
+        .reduce((a, b) => a + b.a, 0)
+  );
+  
+  const recordCount = data.length;
+  
+  // DOGRY GÖTERIM: Eger hiç girdeji ýok bolsa, 0% göster
+  let incomePercent = 0;
+  let expensePercent = 0;
+  
+  if (income > 0 && expense > 0) {
+  expensePercent = (expense / income) * 100;
+  if (expensePercent > 100) expensePercent = 100;
+  incomePercent = 100 - expensePercent;
+} else if (income > 0) {
+  incomePercent = 100;
+  expensePercent = 0;
+} else if (expense > 0) {
+  incomePercent = 0;
+  expensePercent = 100;
+}
+
+  
+  mainStats.innerHTML = `
+    <div class="stats-header">📊 ${t("stats")}</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">${t("records")}:</span>
+        <span class="stat-value">${recordCount}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label" style="color:#16ab1b">${t("income")}:</span>
+        <span class="stat-value" style="color:#16ab1b">${formatMoney(income)} ${cur}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label" style="color:#e53935">${t("expense")}:</span>
+        <span class="stat-value" style="color:#e53935">${formatMoney(expense)} ${cur}</span>
+      </div>
+    </div>
+    
+    <div class="horizontal-chart-container">
+      <div class="horizontal-chart">
+        ${income > 0 ? `<div class="chart-bar" style="width:${incomePercent}%; background:#16ab1b; border-radius:${incomePercent === 100 ? '15px' : '15px 0 0 15px'};"></div>` : ''}
+        ${expense > 0 ? `<div class="chart-bar" style="width:${expensePercent}%; background:#e53935; left:${incomePercent}%; border-radius:${expensePercent === 100 ? '15px' : '0 15px 15px 0'};"></div>` : ''}
+      </div>
+      <div class="chart-labels">
+        <div class="chart-label">
+          <div class="chart-label-color" style="background:#16ab1b;"></div>
+          <span>${t("income")}: ${incomePercent.toFixed(1)}%</span>
+        </div>
+        <div class="chart-label">
+          <div class="chart-label-color" style="background:#e53935;"></div>
+          <span>${t("expense")}: ${expensePercent.toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleKeyPress(event, sign, idx, field) {
+  if(event.key === 'Enter') {
+    if(field === 'money') {
+      // Enter basylanda, kursor "Sebäbi" inputyna geçsin
+      event.preventDefault();
+      document.getElementById(`reason_${idx}`).focus();
+    } else if(field === 'reason') {
+      // "Sebäbi" inputynda enter basylanda, ýazgy saklansyn
+      event.preventDefault();
+      saveRow(sign, idx);
+    }
+  }
+}
+
+function addRow(sign) {
+  if(editing) return;
+  editing = true;
+  
+  const idx = data.length;
+  const tr = document.createElement("tr");
+  
+  tr.innerHTML = `
+    <td>${idx + 1}</td>
+    <td style="position:relative;">
+      <input id="money_${idx}"
+        type="text"
+        inputmode="decimal"
+        placeholder="${t('amount')}"
+        oninput="this.value = formatInputMoney(this.value)"
+        onkeypress="handleKeyPress(event, ${sign}, ${idx}, 'money')">
+    </td>
+    <td>
+      <input id="reason_${idx}"
+        type="text"
+        placeholder="${t('reason')}"
+        onkeypress="handleKeyPress(event, ${sign}, ${idx}, 'reason')">
+    </td>
+    <td>${format()}</td>
+    <td style="white-space:nowrap">
+      <button class="btn-mini btn-save" onclick="saveRow(${sign}, ${idx})">✔</button>
+      <button class="btn-mini btn-cancel" onclick="cancelEdit()">✖</button>
+    </td>
+  `;
+  
+  document.getElementById("tb").appendChild(tr);
+  setTimeout(() => {
+    const moneyInput = document.getElementById(`money_${idx}`);
+    moneyInput.focus();
+    moneyInput.select();
+  }, 100);
+}
+
+function saveRow(sign, idx) {
+  const moneyInput = document.getElementById(`money_${idx}`);
+  const reasonInput = document.getElementById(`reason_${idx}`);
+  
+  if(!moneyInput || !reasonInput) return;
+  
+  const money = moneyInput.value.replace(/'/g, "");
+  const reason = reasonInput.value;
+  
+  if(!money) {
+    showToast(t("enterMoney"), 2000);
+    return;
+  }
+  
+  hist.push(JSON.stringify(data));
+  fut = [];
+  
+  data.push({
+    a: sign * Math.abs(Number(money)),
+    r: reason || "",
+    d: format()
+  });
+  
+  draw();
+  save();
+  editing = false;
+}
+
+function editRow(i) {
+  if(editing) return;
+  editing = true;
+  currentEditRow = i;
+  
+  const r = data[i];
+  const sign = r.a >= 0 ? 1 : -1;
+  
+  const row = document.getElementById("tb").children[i];
+  if(!row) return;
+  
+  row.innerHTML = `
+    <td>${i + 1}</td>
+    <td style="position:relative;">
+      <input id="editMoney"
+        type="text"
+        inputmode="decimal"
+        value="${Math.abs(r.a)}"
+        oninput="this.value = formatInputMoney(this.value)"
+        onkeypress="handleEditKeyPress(event, ${i}, ${sign}, 'money')">
+    </td>
+    <td>
+      <input id="editReason"
+        type="text"
+        value="${r.r}"
+        onkeypress="handleEditKeyPress(event, ${i}, ${sign}, 'reason')">
+    </td>
+    <td>${r.d}</td>
+    <td style="white-space:nowrap">
+      <button class="btn-mini btn-save" onclick="saveEdit(${i}, ${sign})">✔</button>
+      <button class="btn-mini btn-cancel" onclick="cancelEdit()">✖</button>
+    </td>
+  `;
+  
+  setTimeout(() => {
+    const editMoney = document.getElementById("editMoney");
+    editMoney.focus();
+    editMoney.select();
+  }, 100);
+}
+
+function handleEditKeyPress(event, i, sign, field) {
+  if(event.key === 'Enter') {
+    if(field === 'money') {
+      event.preventDefault();
+      document.getElementById("editReason").focus();
+    } else if(field === 'reason') {
+      event.preventDefault();
+      saveEdit(i, sign);
+    }
+  }
+}
+
+function saveEdit(i, sign) {
+  const moneyInput = document.getElementById("editMoney");
+  const reasonInput = document.getElementById("editReason");
+  
+  if(!moneyInput || !reasonInput) return;
+  
+  const money = moneyInput.value.replace(/'/g, "");
+  const reason = reasonInput.value;
+  
+  if(!money) {
+    showToast(t("enterMoney"), 2000);
+    return;
+  }
+  
+  hist.push(JSON.stringify(data));
+  fut = [];
+  
+  data[i].a = sign * Math.abs(Number(money));
+  data[i].r = reason;
+  
+  draw();
+  save();
+  editing = false;
+  currentEditRow = null;
+  showToast(t("edited"), 2000);
+}
+
+function del(i) {
+  showConfirm(t("confirmDelete"),
+    () => {
+      hist.push(JSON.stringify(data));
+      fut = [];
+      data.splice(i, 1);
+      draw();
+      save();
+      showToast(t("deleted"), 2000);
+    }
+  );
+}
+
+function cancelEdit() {
+  editing = false;
+  currentEditRow = null;
+  draw();
+  showToast(t("canceled"), 1500);
+}
+
+function undo() {
+  if(hist.length) {
+    fut.push(JSON.stringify(data));
+    data = JSON.parse(hist.pop());
+    draw();
+    save();
+    showToast(t("undo"), 2000);
+  }
+}
+
+function redo() {
+  if(fut.length) {
+    hist.push(JSON.stringify(data));
+    data = JSON.parse(fut.pop());
+    draw();
+    save();
+    showToast(t("redo"), 2000);
+  }
+}
+
+function save() {
+  localStorage.hisob = JSON.stringify(data);
+  showToast(t("saved"), 2000);
+}
+
+function showConfirm(text, action) {
+  document.getElementById("confirmText").innerText = text;
+  document.getElementById("confirmBox").style.display = "flex";
+  confirmAction = action;
+}
+
+function closeConfirm() {
+  document.getElementById("confirmBox").style.display = "none";
+  confirmAction = null;
+}
+
+function confirmOk() {
+  if(confirmAction) confirmAction();
+  closeConfirm();
+}
+
+function exportToJPG() {
+  const exportBox = document.getElementById("exportBox");
+  const totalBox = document.querySelector(".total-box");
+  const mainStats = document.getElementById("mainStats");
+  
+  if(!exportBox || !totalBox || !mainStats) {
+    showToast(t("exportElementError"), 2500);
+    return;
+  }
+  
+  const container = document.createElement("div");
+  container.style.position = "absolute";
+  container.style.top = "-9999px";
+  container.style.background = "#fff";
+  container.style.padding = "25px";
+  container.style.fontFamily = "Roboto, Arial, sans-serif";
+  container.style.width = "90%";
+  container.style.maxWidth = "800px";
+  container.style.borderRadius = "12px";
+  container.style.boxShadow = "0 5px 15px rgba(0,0,0,.08)";
+  
+  const now = new Date();
+  const dateText = 
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0") + "  " +
+    String(now.getHours()).padStart(2, "0") + ":" +
+    String(now.getMinutes()).padStart(2, "0") + ":" +
+    String(now.getSeconds()).padStart(2, "0");
+  
+  const header = document.createElement("div");
+  header.style.textAlign = "center";
+  header.style.marginBottom = "20px";
+  
+  header.innerHTML = `
+    <div style="font-size:22px;font-weight:600;color:#333;margin-bottom:5px">${t("title")}</div>
+    <div style="font-size:13px;color:#666;margin-top:4px">
+      ${dateText}
+    </div>
+    <hr style="margin:15px 0;border:none;height:1px;background:#eee">
+  `;
+  
+  container.appendChild(header);
+  container.appendChild(exportBox.cloneNode(true));
+  
+  // Jami bölümini goş
+  const totalClone = document.createElement("div");
+  totalClone.style.textAlign = "center";
+  totalClone.style.margin = "20px 0";
+  totalClone.style.padding = "15px 30px";
+  totalClone.style.background = "var(--card)";
+  totalClone.style.borderRadius = "12px";
+  totalClone.style.boxShadow = "var(--shadow)";
+  totalClone.style.fontSize = "18px";
+  totalClone.style.fontWeight = "bold";
+  totalClone.innerHTML = totalBox.innerHTML;
+  container.appendChild(totalClone);
+  
+  const statsClone = mainStats.cloneNode(true);
+  statsClone.style.marginTop = "20px";
+  container.appendChild(statsClone);
+  
+  document.body.appendChild(container);
+  
+  html2canvas(container, { 
+    scale: 2, 
+    useCORS: true,
+    backgroundColor: "#fff",
+    borderRadius: "12px"
+  }).then(canvas => {
+    const now = new Date();
+    const YYYY = now.getFullYear();
+    const MM = String(now.getMonth() + 1).padStart(2, '0');
+    const DD = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    
+    const link = document.createElement("a");
+    link.download = `${t("title").replace(/\s+/g, "_")}_${YYYY}${MM}${DD}_${hh}${mm}${ss}.jpg`;
+    link.href = canvas.toDataURL("image/jpeg", 0.95);
+    link.click();
+    showToast(t("fileSaved"), 2000);
+    
+    document.body.removeChild(container);
+  }).catch(err => {
+    console.error(err);
+    showToast(t("exportError"), 2500);
+    document.body.removeChild(container);
+  });
+}
+
+function confirmExport() {
+  showConfirm(t("confirmExport"),
+    () => { exportToJPG(); }
+  );
+}
+
+function showToast(text, time = 2000) {
+  const toast = document.getElementById("toast");
+  if(!toast) return;
+  
+  toast.innerText = text;
+  toast.classList.add("show");
+  
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, time);
+}
+
+// Sahifa yuklanganda
+window.addEventListener("load", () => {
+  if(!pass || pass.trim() === "") {
+    document.getElementById("lock").style.display = "none";
+  } else {
+    showLock();
+  }
+  
+  applyLang();
+  draw();
+  
+  // Valyuta selectni to'g'ri qiymat bilan to'ldirish
+  const currencySelect = document.getElementById("currencySelect");
+  if(currencySelect) {
+    currencySelect.value = cur;
+  }
+});
+
+// Tashqi menyuni yopish
+document.addEventListener("click", function(e) {
+  const menuBox = document.getElementById("side");
+  const menuBtn = document.querySelector(".menu");
+  
+  if(menuBox.classList.contains("active") &&
+     !menuBox.contains(e.target) &&
+     !menuBtn.contains(e.target)) {
+    menuBox.classList.remove("active");
+    document.body.classList.remove("noscroll");
+  }
+});
+</script>
+<div id="toast" class="toast"></div>
+</body>
+</html>
